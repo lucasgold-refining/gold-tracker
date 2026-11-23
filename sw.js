@@ -1,5 +1,5 @@
 // Lucas Gold Tracker service worker. Bump CACHE on every release.
-const CACHE = 'gold-tracker-v57';
+const CACHE = 'gold-tracker-v58';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const NAV_TIMEOUT_MS = 6000;   // weak signal: after this, open the saved copy instead of waiting
 
@@ -7,9 +7,10 @@ const NAV_TIMEOUT_MS = 6000;   // weak signal: after this, open the saved copy i
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
-// Activate: drop older releases' caches and take over open pages.
+// Activate: drop this app's older caches and take over open pages. v58: only 'gold-tracker-*' caches; the
+// other apps on this github.io origin (consumables, money, timmy-supplies, chin) keep theirs.
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith('gold-tracker-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const keep = (key, r) => { if (r && r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}); } return r; };
 
